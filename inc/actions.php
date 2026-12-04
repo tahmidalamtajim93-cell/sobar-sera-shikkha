@@ -7,6 +7,20 @@ function delq($id){q("delete from questions where id=?",[$id]);q("delete from qu
 function setrow($id){return q("select * from exam_sets where id=?",[(int)$id])->fetch();}
 function pickn(&$g,$n){$n=max(0,min($n,count($g)));return array_splice($g,0,$n);}
 
+function insid($sql,$a){global $db;q($sql,$a);return (int)$db->lastInsertId();}
+function qimport($d,&$st){global $db;$cn=trim($d['class']??'');$sn=trim($d['subject']??'');if($cn===''||$sn===''||!is_array($d['questions']??null)){$st['bad']++;return;}
+ $c=q("select id from classes where name=?",[$cn])->fetch();$ci=$c?(int)$c['id']:insid("insert into classes(name)values(?)",[$cn]);
+ $s=q("select id from subjects where class_id=? and name=?",[$ci,$sn])->fetch();$si=$s?(int)$s['id']:insid("insert into subjects(class_id,name)values(?,?)",[$ci,$sn]);
+ $chs=[];$uid=(int)(me()['id']??1);
+ foreach($d['questions'] as $x){$ty=$x['type']??'';$lv=array_key_exists($x['level']??'',LEVELS)?$x['level']:'medium';$ans='';$list=[];$mk=1;$ex=trim($x['explain']??'');
+  if($ty==='mcq'){$op=array_values(array_filter(array_map('trim',(array)($x['options']??[])),'strlen'));$k=(int)($x['correct']??-1);$body=trim($x['body']??'');if(count($op)<2||$k<0||$k>=count($op)||$body===''){$st['bad']++;continue;}foreach($op as $i=>$t)$list[]=[$t,$i===$k];$ans=$op[$k];}
+  elseif($ty==='short'){$body=trim($x['body']??'');$ans=trim($x['answer']??'');$mk=2;if($body===''){$st['bad']++;continue;}}
+  elseif($ty==='creative'){$stim=trim($x['stim']??'');$pt=array_values((array)($x['parts']??[]));$mm=[1,2,3,4];$ln=[];foreach($pt as $i=>$t){$t=trim($t);if($t===''||$i>3)continue;$ln[]=lbl($i).') '.$t.' ('.bn($mm[$i]).')';}if($stim===''||count($ln)<4){$st['bad']++;continue;}$body=$stim."\n".implode("\n",$ln);$ans=trim($x['answer']??'');$mk=10;}
+  else{$st['bad']++;continue;}
+  if(q("select 1 from questions where class_id=? and subject_id=? and body=?",[$ci,$si,$body])->fetch()){$st['dup']++;continue;}
+  $ch=trim($x['chapter']??'');$chid=null;if($ch!==''){if(!isset($chs[$ch])){$r=q("select id from chapters where subject_id=? and name=?",[$si,$ch])->fetch();$chs[$ch]=$r?(int)$r['id']:insid("insert into chapters(subject_id,name)values(?,?)",[$si,$ch]);}$chid=$chs[$ch];}
+  q("insert into questions(type,body,answer,explain,class_id,subject_id,chapter_id,board,year,level,marks,status,author)values(?,?,?,?,?,?,?,?,?,?,?,'approved',?)",[$ty,$body,$ans,$ex,$ci,$si,$chid,'',null,$lv,$mk,$uid]);$qid=(int)$db->lastInsertId();
+  if($list)saveopts($qid,$list);$st['ok']++;}}
 if($_SERVER['REQUEST_METHOD']==='POST'){chk();$do=$_POST['do']??'';$u=me();
 switch($do){
 case 'register':
@@ -55,6 +69,10 @@ case 'delq':need(['admin','teacher']);$r=q("select * from questions where id=?",
 case 'approve':need('admin');q("update questions set status='approved' where id=?",[(int)$_POST['id']]);flash('অনুমোদিত');back();
 case 'deluser':need('admin');$i=(int)$_POST['id'];if($i!=1&&$i!=$u['id']){q("delete from users where id=?",[$i]);flash('ব্যবহারকারী মুছে ফেলা হয়েছে');}back();
 case 'setplan':need('admin');$i=(int)$_POST['id'];$pl=($_POST['plan']??'')==='premium'?'premium':'free';$un=preg_match('/^\d{4}-\d{2}-\d{2}$/',$_POST['until']??'')?$_POST['until']:null;q("update users set plan=?,plan_until=? where id=?",[$pl,$pl==='premium'?$un:null,$i]);flash('প্ল্যান আপডেট হয়েছে');back();
+case 'import':need('admin');@set_time_limit(300);$st=['ok'=>0,'dup'=>0,'bad'=>0];$fs=$_FILES['jf']??null;$n=0;
+ if($fs&&is_array($fs['tmp_name'])){foreach($fs['tmp_name'] as $i=>$tmp){if(!is_uploaded_file($tmp)||$fs['error'][$i]!==UPLOAD_ERR_OK)continue;$j=json_decode((string)file_get_contents($tmp),true);if(!is_array($j)){flash($fs['name'][$i].': বৈধ JSON নয়','danger');continue;}
+  if(isset($j['questions']))$j=[$j];$db->beginTransaction();try{foreach($j as $d)if(is_array($d))qimport($d,$st);$db->commit();$n++;}catch(Throwable $e){$db->rollBack();flash($fs['name'][$i].': ইমপোর্ট ব্যর্থ — '.$e->getMessage(),'danger');}}}
+ flash($n?('ইমপোর্ট শেষ: নতুন '.bn($st['ok']).'টি প্রশ্ন যোগ হয়েছে, '.bn($st['dup']).'টি আগে থেকেই ছিল, '.bn($st['bad']).'টি ত্রুটিপূর্ণ বাদ।'):'কোনো ফাইল ইমপোর্ট হয়নি','warning');go('admin&t=import');
 case 'toguser':need('admin');$i=(int)$_POST['id'];if($i!=1&&$i!=$u['id'])q("update users set active=1-coalesce(active,1) where id=?",[$i]);back();
 case 'notice':need('admin');if(trim($_POST['title']??'')!=='')q("insert into notices(title,body)values(?,?)",[trim($_POST['title']),trim($_POST['body']??'')]);flash('নোটিশ যোগ হয়েছে');back();
 case 'delnotice':need('admin');q("delete from notices where id=?",[(int)$_POST['id']]);back();
