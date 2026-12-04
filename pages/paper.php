@@ -1,6 +1,7 @@
 <?php
 // প্রশ্নপত্র / উত্তরমালা — A4 প্রিন্ট ভিউ (মেনু/সাইডবার ছাড়া)
 need(['admin','teacher']);
+if(!prem()){flash('প্রশ্নপত্র প্রিন্ট/PDF শুধু প্রিমিয়াম অ্যাকাউন্টে পাওয়া যায়।','warning');go('sets');}
 $s=q("select s.*,c.name cn,sb.name sn from exam_sets s left join classes c on c.id=s.class_id left join subjects sb on sb.id=s.subject_id where s.id=?",[(int)($_GET['id']??0)])->fetch();
 if(!$s||!canset($s)){flash('সেট পাওয়া যায়নি','danger');go('sets');}
 $ans=!empty($_GET['ans']);$exp=!empty($_GET['exp']);$o=($_GET['o']??$s['orient'])==='landscape'?'landscape':'portrait';$sp=in_array($_GET['sp']??'',['0.6','1','1.5','2'],true)?(float)$_GET['sp']:1.0;

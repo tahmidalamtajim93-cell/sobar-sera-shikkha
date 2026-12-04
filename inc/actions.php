@@ -54,6 +54,7 @@ case 'saveq':
 case 'delq':need(['admin','teacher']);$r=q("select * from questions where id=?",[(int)$_POST['id']])->fetch();if($r&&canq($r)){delq($r['id']);flash('প্রশ্ন মুছে ফেলা হয়েছে');}back();
 case 'approve':need('admin');q("update questions set status='approved' where id=?",[(int)$_POST['id']]);flash('অনুমোদিত');back();
 case 'deluser':need('admin');$i=(int)$_POST['id'];if($i!=1&&$i!=$u['id']){q("delete from users where id=?",[$i]);flash('ব্যবহারকারী মুছে ফেলা হয়েছে');}back();
+case 'setplan':need('admin');$i=(int)$_POST['id'];$pl=($_POST['plan']??'')==='premium'?'premium':'free';$un=preg_match('/^\d{4}-\d{2}-\d{2}$/',$_POST['until']??'')?$_POST['until']:null;q("update users set plan=?,plan_until=? where id=?",[$pl,$pl==='premium'?$un:null,$i]);flash('প্ল্যান আপডেট হয়েছে');back();
 case 'toguser':need('admin');$i=(int)$_POST['id'];if($i!=1&&$i!=$u['id'])q("update users set active=1-coalesce(active,1) where id=?",[$i]);back();
 case 'notice':need('admin');if(trim($_POST['title']??'')!=='')q("insert into notices(title,body)values(?,?)",[trim($_POST['title']),trim($_POST['body']??'')]);flash('নোটিশ যোগ হয়েছে');back();
 case 'delnotice':need('admin');q("delete from notices where id=?",[(int)$_POST['id']]);back();
@@ -73,6 +74,7 @@ case 'settings':need('admin');
 case 'bm':need(['admin','teacher','student']);$i=(int)$_POST['id'];if(q("select 1 from bookmarks where user_id=? and question_id=?",[$u['id'],$i])->fetch()){q("delete from bookmarks where user_id=? and question_id=?",[$u['id'],$i]);flash('সংরক্ষণ বাতিল');}else{q("insert into bookmarks values(?,?)",[$u['id'],$i]);flash('প্রশ্ন সংরক্ষিত হয়েছে');}back();
 case 'start':
  need(['admin','teacher','student']);$e=q("select * from exams where id=? and active=1",[(int)$_POST['id']])->fetch();if(!$e){flash('পরীক্ষা পাওয়া যায়নি','danger');go('exams');}
+ if(!prem()&&(int)q("select count(*) c from attempts where user_id=?",[$u['id']])->fetch()['c']>=DEMO_EXAMS){flash('ডেমো অ্যাকাউন্টে সর্বোচ্চ '.bn(DEMO_EXAMS).'টি পরীক্ষা দেওয়া যায়। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নিন — অ্যাডমিনের সাথে যোগাযোগ করুন।','warning');go('exams');}
  if($e['set_id'])$ids=array_column(q("select sq.question_id id from set_questions sq join questions q on q.id=sq.question_id where sq.set_id=? and q.type in('mcq','tf') order by sq.pos,sq.rowid",[$e['set_id']])->fetchAll(),'id');
  else $ids=array_column(q("select id from questions where type in('mcq','tf') and status='approved' and subject_id=? order by random() limit ?",[$e['subject_id'],$e['qcount']])->fetchAll(),'id');
  if(!$ids){flash('এই পরীক্ষায় কোনো MCQ প্রশ্ন নেই','danger');go('exams');}

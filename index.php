@@ -13,7 +13,7 @@ try{
 }catch(Throwable $e){http_response_code(500);die('ডাটাবেস চালু করা যায়নি। data/ ফোল্ডারটি writable (755/775) করুন এবং PHP-তে pdo_sqlite চালু আছে কিনা দেখুন।');}
 require __DIR__.'/inc/core.php';require __DIR__.'/inc/schema.php';require __DIR__.'/inc/ui.php';
 $db->exec("create table if not exists settings(k text primary key,v text)");
-if((q("select v from settings where k='ver'")->fetch()['v']??'')!=='2'){migrate();if(!q("select id from users limit 1")->fetch())seed();setset('ver','2');}
+if((q("select v from settings where k='ver'")->fetch()['v']??'')!=='3'){migrate();if(!q("select id from users limit 1")->fetch())seed();setset('ver','3');}
 // নিষ্ক্রিয়/মুছে ফেলা ব্যবহারকারীর সেশন বাতিল
 if(me()){$x=q("select active,role,name from users where id=?",[me()['id']])->fetch();if(!$x||!$x['active']){session_destroy();session_start();}else $_SESSION['u']['role']=$x['role'];}
 $u=me();$p=$_GET['p']??'home';$err='';

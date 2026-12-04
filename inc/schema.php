@@ -20,6 +20,8 @@ create table if not exists logins(email text,ts int);
 create index if not exists i_q_sub on questions(subject_id,chapter_id,status);
 create index if not exists i_sq on set_questions(set_id,pos);");
 addcol('users','active','int default 1');
+addcol('users','plan',"text default 'free'");
+addcol('users','plan_until','text');
 addcol('questions','marks','real default 1');
 addcol('exams','set_id','int');
 addcol('exams','active','int default 1');

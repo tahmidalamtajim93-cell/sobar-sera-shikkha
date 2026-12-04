@@ -11,6 +11,9 @@ function bn($s){static $m=['0'=>'০','1'=>'১','2'=>'২','3'=>'৩','4'=>'৪
 function fmt($x){return rtrim(rtrim(number_format((float)$x,2,'.',''),'0'),'.')?:'0';}
 function lbl($i){return mb_substr('কখগঘঙচছজ',(int)$i,1);}
 function dmarks($t){return ['mcq'=>1,'tf'=>1,'fill'=>1,'short'=>2,'creative'=>10][$t]??1;}
+const DEMO_Q=5;const DEMO_EXAMS=2;
+function prem(){$u=me();if(!$u)return false;if($u['role']==='admin')return true;$x=q("select plan,plan_until from users where id=?",[$u['id']])->fetch();return $x&&($x['plan']??'')==='premium'&&(empty($x['plan_until'])||$x['plan_until']>=date('Y-m-d'));}
+function upg($m){return '<div class="alert alert-warning noprint">🔒 '.h($m).' — <b>প্রিমিয়াম</b> নিতে অ্যাডমিনের সাথে যোগাযোগ করুন।</div>';}
 function me(){return $_SESSION['u']??null;}
 function isadm(){$u=me();return $u&&$u['role']==='admin';}
 function isstaff(){$u=me();return $u&&in_array($u['role'],['admin','teacher'],true);}
