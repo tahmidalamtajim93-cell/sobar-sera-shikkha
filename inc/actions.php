@@ -33,6 +33,10 @@ case 'passwd':
 case 'saveq':
  need(['admin','teacher']);$id=(int)($_POST['id']??0);$ty=array_key_exists($_POST['type']??'',TYPES)?$_POST['type']:'mcq';$body=trim($_POST['body']??'');
  $ret=$id?'qedit&id='.$id:'qnew';
+ $cmk=0;
+ if($ty==='creative'){$stim=trim($_POST['cstim']??'');$lines=[];foreach(($_POST['cp']??[]) as $i=>$tx){$tx=trim($tx);$i=(int)$i;if($tx===''||$i<0||$i>3)continue;$m=(float)($_POST['cm'][$i]??0);if($m<0)$m=0;$cmk+=$m;$lines[]=lbl($i).') '.$tx.($m>0?' ('.bn(fmt($m)).')':'');}
+  if($stim===''||!$lines){flash('সৃজনশীলে উদ্দীপক এবং কমপক্ষে একটি অংশ (ক/খ/গ/ঘ) দিন','danger');go($ret);}
+  $body=$stim."\n".implode("\n",$lines);}
  if($body===''||!(int)($_POST['class_id']??0)||!(int)($_POST['subject_id']??0)){flash('প্রশ্ন, শ্রেণি ও বিষয় আবশ্যক','danger');go($ret);}
  $list=[];
  if($ty==='mcq'){foreach(($_POST['opt']??[]) as $i=>$tx){$tx=trim($tx);if($tx!=='')$list[]=[$tx,(int)$i===(int)($_POST['correct']??-1)];}
@@ -40,7 +44,7 @@ case 'saveq':
   $ans=array_values(array_filter($list,fn($z)=>$z[1]))[0][0];}
  elseif($ty==='tf'){$t=(int)($_POST['tf']??0);$list=[['সত্য',$t===0],['মিথ্যা',$t===1]];$ans=$list[$t][0];}
  else $ans=trim($_POST['answer']??'');
- $mk=(float)($_POST['marks']??0);if($mk<=0)$mk=dmarks($ty);$lv=array_key_exists($_POST['level']??'',LEVELS)?$_POST['level']:'medium';
+ $mk=(float)($_POST['marks']??0);if($ty==='creative'&&$cmk>0)$mk=$cmk;if($mk<=0)$mk=dmarks($ty);$lv=array_key_exists($_POST['level']??'',LEVELS)?$_POST['level']:'medium';
  $vals=[$ty,$body,$ans,trim($_POST['explain']??''),(int)$_POST['class_id'],(int)$_POST['subject_id'],(int)($_POST['chapter_id']??0)?:null,trim($_POST['board']??''),(int)($_POST['year']??0)?:null,$lv,$mk];
  if($id){$old=q("select * from questions where id=?",[$id])->fetch();if(!$old||!canq($old)){flash('অনুমতি নেই','danger');go('search');}
   q("update questions set type=?,body=?,answer=?,explain=?,class_id=?,subject_id=?,chapter_id=?,board=?,year=?,level=?,marks=?,status=? where id=?",array_merge($vals,[isadm()?$old['status']:'pending',$id]));}
