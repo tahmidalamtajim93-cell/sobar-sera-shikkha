@@ -1,0 +1,9 @@
+<?php need(['student','teacher']);
+$hist=q("select a.*,e.title from attempts a join exams e on e.id=a.exam_id where user_id=? and done=1 order by a.id desc",[$u['id']])->fetchAll();$avg=$hist?round(array_sum(array_column($hist,'score'))/count($hist),2):0;
+$QS="select q.*,c.name cn,s.name sn,ch.name chn from questions q left join classes c on c.id=q.class_id left join subjects s on s.id=q.subject_id left join chapters ch on ch.id=q.chapter_id ";?>
+<div class="container py-3"><h4>ড্যাশবোর্ড — <?=h($u['name'])?></h4>
+<div class="row g-3 mb-3"><div class="col-6"><div class="card p-3">পরীক্ষা: <b><?=bn(count($hist))?></b></div></div><div class="col-6"><div class="card p-3">গড় স্কোর: <b><?=bn(fmt($avg))?></b></div></div></div>
+<?php if($u['role']==='teacher'):?><div class="mb-3 d-flex gap-2 flex-wrap"><a class="btn btn-success" href="?p=qnew">＋ নতুন প্রশ্ন</a><a class="btn btn-outline-success" href="?p=sets">প্রশ্নপত্র / MCQ সেট</a><a class="btn btn-outline-success" href="?p=setnew">র‍্যান্ডম জেনারেটর</a></div><?php else:?><a class="btn btn-success mb-3" href="?p=exams">পরীক্ষা দিন</a><?php endif?>
+<h5>পরীক্ষার ইতিহাস</h5><?php foreach($hist as $r)echo '<div class="card mb-2"><div class="card-body"><a href="?p=result&id='.$r['id'].'">'.h($r['title']).'</a> — স্কোর '.bn(fmt($r['score'])).($r['total']?' / '.bn(fmt($r['total'])):'').' ('.h($r['created']).')</div></div>';if(!$hist)echo '<p class="text-muted">এখনো কোনো পরীক্ষা দেননি।</p>'?>
+<h5 class="mt-3">সংরক্ষিত প্রশ্ন</h5><?php foreach(q($QS."join bookmarks b on b.question_id=q.id where b.user_id=? and q.status='approved'",[$u['id']])->fetchAll() as $r)qcard($r)?>
+<?php if($u['role']==='teacher'){echo '<h5 class="mt-3">আমার প্রশ্ন</h5>';foreach(q($QS."where q.author=? order by q.id desc limit 50",[$u['id']])->fetchAll() as $r)qcard($r,['tools'=>true]);}?></div>
