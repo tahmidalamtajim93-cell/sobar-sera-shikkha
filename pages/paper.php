@@ -9,7 +9,8 @@ $rows=q("select q.*,sq.marks sm,sq.opt_order oo from set_questions sq join quest
 $tm=array_sum(array_column($rows,'sm'));$full=$s['full_marks']?:$tm;
 $secs=['mcq'=>'বহুনির্বাচনি প্রশ্ন','tf'=>'সত্য / মিথ্যা নির্ণয় করো','fill'=>'শূন্যস্থান পূরণ করো','short'=>'সংক্ষিপ্ত প্রশ্ন','creative'=>'সৃজনশীল প্রশ্ন'];
 $grp=[];foreach($rows as $r)$grp[$r['type']][]=$r;
-$ex=['id'=>$s['id'],'ans'=>$ans?1:0,'exp'=>$exp?1:0,'o'=>$o,'sp'=>$sp];$qs=function($ch)use($ex){return '?'.http_build_query(array_merge(['p'=>'paper'],$ex,$ch));};
+$bs=!$ans&&($_GET['st']??'')==='board';$code=mb_substr(trim((string)($_GET['code']??'')),0,6);
+$ex=['id'=>$s['id'],'ans'=>$ans?1:0,'exp'=>$exp?1:0,'o'=>$o,'sp'=>$sp,'st'=>$bs?'board':'','code'=>$code];$qs=function($ch)use($ex){return '?'.http_build_query(array_merge(['p'=>'paper'],$ex,$ch));};
 $name=$s['exam_name']?:$s['title'];$ins=array_filter(array_map('trim',explode("\n",(string)$s['instructions'])),'strlen');
 $date=$s['exam_date']?bn(date('d/m/Y',strtotime($s['exam_date']))):'';
 ?><!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=h($name)?><?=$ans?' — উত্তরমালা':''?></title>
@@ -27,6 +28,11 @@ $date=$s['exam_date']?bn(date('d/m/Y',strtotime($s['exam_date']))):'';
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:1px 14px;margin:2px 0 0 32px}.sp{border-bottom:1px dotted #bbb}
 .key{display:grid;grid-template-columns:repeat(<?=$o==='portrait'?5:8?>,1fr);gap:4px}.key div{border:1px solid #000;padding:3px 6px;text-align:center}
 .ex{font-size:12px;color:#333;margin-left:32px}
+.bt{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #000;padding:3px 10px;font-weight:700;margin-bottom:3px}.bt .nm{flex:1;text-align:center;font-size:17px}.bt .cd{font-size:13px;display:flex;align-items:center;gap:6px}.bt .cd i{font-style:normal;display:inline-flex;border:1.5px solid #000}.bt .cd i b{min-width:22px;text-align:center;border-right:1px solid #000;padding:0 2px}.bt .cd i b:last-child{border:0}
+.bm{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #000;border-top:0;padding:2px 10px;font-weight:600}.bm .sj{font-size:17px;font-weight:700}
+.bn{border:1.5px solid #000;border-top:0;padding:3px 8px;font-size:11.5px;margin-bottom:6px}
+.bd{column-count:<?=$o==='portrait'?3:4?>;column-gap:7mm;column-rule:1px solid #000;font-size:12.5px;line-height:1.4}.bd .q{margin:0 0 7px}.bd .qh .no{min-width:20px}.bd .mk{display:none}
+.ov{display:block!important;margin:2px 0 0 14px!important}.ov div{margin:1px 0}.ci{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border:1px solid #000;border-radius:50%;font-size:.85em;margin-right:3px}
 <?=$o==='landscape'&&!$ans?'.body2{column-count:2;column-gap:12mm}.body2 .sec{column-span:none}':''?>
 @media print{body{background:#fff}.bar{display:none!important}.sheet{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}}
 @media(max-width:800px){.sheet{width:auto;margin:0;padding:10px}.opts{grid-template-columns:1fr}.key{grid-template-columns:repeat(3,1fr)}}
@@ -36,16 +42,21 @@ $date=$s['exam_date']?bn(date('d/m/Y',strtotime($s['exam_date']))):'';
 <?php if($ans):?><a href="<?=h($qs(['exp'=>$exp?0:1]))?>"><?=$exp?'ব্যাখ্যা বন্ধ':'ব্যাখ্যা সহ'?></a><?php endif?>
 <a href="<?=h($qs(['o'=>$o==='portrait'?'landscape':'portrait']))?>"><?=$o==='portrait'?'↔ Landscape':'↕ Portrait'?></a>
 <?php if(!$ans):?><select onchange="location=this.value" title="উত্তর লেখার জায়গা"><?php foreach(['0.6'=>'জায়গা: কম','1'=>'জায়গা: মাঝারি','1.5'=>'জায়গা: বেশি','2'=>'জায়গা: অনেক বেশি'] as $k=>$v)echo '<option value="'.h($qs(['sp'=>$k])).'"'.((string)$sp===(string)(float)$k?' selected':'').'>'.$v.'</option>'?></select><?php endif?>
+<?php if(!$ans):?><a href="<?=h($qs(['st'=>$bs?'':'board']))?>"<?=$bs?' style="font-weight:700"':''?>>📰 বোর্ড স্টাইল<?=$bs?' ✓':''?></a><?php if($bs):?><input placeholder="বিষয় কোড" value="<?=h($code)?>" size="8" maxlength="6" data-u="<?=h($qs([]))?>" onchange="location=this.dataset.u.replace(/code=[^&]*$/,'code='+encodeURIComponent(this.value))" style="padding:4px 8px;border-radius:4px;border:0"><?php endif?><?php endif?>
 <span style="flex:1"></span><button class="pr" onclick="print()">🖨 প্রিন্ট</button><button class="pr" onclick="alert('খোলা ডায়ালগে ‘Destination/গন্তব্য’ থেকে ‘Save as PDF’ বাছুন।');print()">⬇ PDF ডাউনলোড</button></div>
 <div class="sheet">
-<div class="hd"><?php if(setting('inst_logo'))echo '<img src="'.h(setting('inst_logo')).'" alt="">'?><h1><?=h(setting('inst_name','সবার সেরা শিক্ষা'))?></h1><?php if(setting('inst_addr'))echo '<div class="ad">'.h(setting('inst_addr')).'</div>'?><h2><?=h($name)?><?=$ans?' — উত্তরমালা':''?></h2></div>
+<?php if($bs):$cd=preg_split('//u',$code?:'',-1,PREG_SPLIT_NO_EMPTY);?>
+<div class="bt"><span class="nm"><?=h($name)?></span><?php if($cd):?><span class="cd">বিষয় কোড: <i><?php foreach($cd as $c)echo '<b>'.h($c).'</b>'?></i></span><?php endif?></div>
+<div class="bm"><span><?php if($s['minutes']||$s['duration'])echo 'সময়-'.h(bn($s['duration']?:$s['minutes'].' মিনিট'))?></span><span class="sj"><?=h($s['sn'])?><?=$s['cn']?' — '.h($s['cn']):''?></span><span>পূর্ণমান-<?=bn(fmt($full))?></span></div>
+<div class="bn"><?=$ins?h(implode(' ',$ins)):'[বিশেষ দ্রষ্টব্য: সরবরাহকৃত বহুনির্বাচনি অভীক্ষার উত্তরপত্রে প্রশ্নের ক্রমিক নম্বরের বিপরীতে প্রদত্ত বর্ণসংবলিত বৃত্তসমূহ হতে সঠিক/সর্বোৎকৃষ্ট উত্তরের বৃত্তটি বল পয়েন্ট কলম দ্বারা সম্পূর্ণ ভরাট কর। প্রতিটি প্রশ্নের মান ১। প্রশ্নপত্রে কোনো প্রকার দাগ/চিহ্ন দেয়া যাবে না।]'?></div>
+<?php else:?><div class="hd"><?php if(setting('inst_logo'))echo '<img src="'.h(setting('inst_logo')).'" alt="">'?><h1><?=h(setting('inst_name','সবার সেরা শিক্ষা'))?></h1><?php if(setting('inst_addr'))echo '<div class="ad">'.h(setting('inst_addr')).'</div>'?><h2><?=h($name)?><?=$ans?' — উত্তরমালা':''?></h2></div>
 <div class="info"><span>শ্রেণি: <b><?=h($s['cn'])?></b></span><span>বিষয়: <b><?=h($s['sn'])?></b></span><?php if($date)echo '<span>তারিখ: <b>'.$date.'</b></span>'?><?php if($s['duration'])echo '<span>সময়: <b>'.h(bn($s['duration'])).'</b></span>'?><span>পূর্ণমান: <b><?=bn(fmt($full))?></b></span></div>
-<?php if(!$ans):?><div class="stu"><span>শিক্ষার্থীর নাম:&nbsp;</span><span>রোল:&nbsp;</span><span>শাখা:&nbsp;</span></div>
-<?php if($ins){echo '<div class="ins"><b>নির্দেশনা:</b><ol>';foreach($ins as $i)echo '<li>'.h($i).'</li>';echo '</ol></div>';}?>
-<div class="body2"><?php $n=0;foreach($secs as $ty=>$title){if(empty($grp[$ty]))continue;$g=$grp[$ty];$st=array_sum(array_column($g,'sm'));$uni=count(array_unique(array_map(fn($r)=>(string)$r['sm'],$g)))===1;
- echo '<div class="sec"><span>'.$title.' <small style="font-weight:400">'.($uni?'(প্রতিটি '.bn(fmt($g[0]['sm'])).' নম্বর)':'').'</small></span><span>মোট '.bn(fmt($st)).' নম্বর</span></div>';
+<?php endif?><?php if(!$ans):?><?php if(!$bs):?><div class="stu"><span>শিক্ষার্থীর নাম:&nbsp;</span><span>রোল:&nbsp;</span><span>শাখা:&nbsp;</span></div><?php endif?>
+<?php if($ins&&!$bs){echo '<div class="ins"><b>নির্দেশনা:</b><ol>';foreach($ins as $i)echo '<li>'.h($i).'</li>';echo '</ol></div>';}?>
+<div class="body2<?=$bs?' bd':''?>"><?php $n=0;foreach($secs as $ty=>$title){if(empty($grp[$ty]))continue;$g=$grp[$ty];$st=array_sum(array_column($g,'sm'));$uni=count(array_unique(array_map(fn($r)=>(string)$r['sm'],$g)))===1;
+ if(!$bs)echo '<div class="sec"><span>'.$title.' <small style="font-weight:400">'.($uni?'(প্রতিটি '.bn(fmt($g[0]['sm'])).' নম্বর)':'').'</small></span><span>মোট '.bn(fmt($st)).' নম্বর</span></div>';
  foreach($g as $r){$n++;echo '<div class="q"><div class="qh"><span class="no">'.bn($n).'।</span><span class="tx">'.nl2br(h($r['body'])).($ty==='tf'?' <i>(সত্য / মিথ্যা)</i>':'').'</span><span class="mk">['.bn(fmt($r['sm'])).']</span></div>';
-  if($ty==='mcq'){echo '<div class="opts">';foreach(opts($r['id'],$r['oo']) as $i=>$x)echo '<div>'.lbl($i).') '.h($x['txt']).'</div>';echo '</div>';}
+  if($ty==='mcq'){echo '<div class="opts'.($bs?' ov':'').'">';foreach(opts($r['id'],$r['oo']) as $i=>$x)echo '<div>'.($bs?'<span class="ci">'.lbl($i).'</span> ':lbl($i).') ').h($x['txt']).'</div>';echo '</div>';}
   elseif($ty==='short')echo '<div class="sp" style="height:'.round(16*$sp).'mm"></div>';
   elseif($ty==='creative')echo '<div class="sp" style="height:'.round(40*$sp).'mm"></div>';
   elseif($ty==='fill')echo '<div class="sp" style="height:'.round(4*$sp).'mm"></div>';
