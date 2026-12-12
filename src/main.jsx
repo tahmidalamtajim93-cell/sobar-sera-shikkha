@@ -110,6 +110,7 @@ function Teaser({ site }) {
         <p className="mt-10 text-sm font-bold uppercase tracking-[0.25em] text-cyan">Design. Create. Sell.</p>
         <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-6xl">{site.launch_title}</h1>
         <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-slate-200 sm:text-xl">{site.launch_message}</p>
+        {site.launch_sponsor && <p className="mt-10 rounded-full border border-cyan/40 bg-white/5 px-5 py-2 text-sm font-semibold text-cyan">{site.launch_sponsor}</p>}
         <a href="#/admin" className="mt-14 text-xs text-slate-500 hover:text-slate-300">Admin login</a>
       </div>
     </div>
