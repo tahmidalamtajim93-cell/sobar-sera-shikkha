@@ -255,3 +255,14 @@ $$ select i.product_id, count(*) from public.pc_order_items i
    group by i.product_id order by 2 desc limit 20 $$;
 grant execute on function public.pc_best_sellers() to anon, authenticated;
 grant execute on function public.pc_is_admin() to anon, authenticated;
+
+-- Applied later as migration "pixelcraft_table_grants": explicit table privileges (this project grants none by default).
+revoke all on public.pc_profiles, public.pc_categories, public.pc_products, public.pc_product_images, public.pc_coupons,
+  public.pc_orders, public.pc_order_items, public.pc_payments, public.pc_downloads, public.pc_reviews, public.pc_settings,
+  public.pc_activity_logs from anon, authenticated;
+grant select on public.pc_categories, public.pc_products, public.pc_product_images, public.pc_reviews, public.pc_settings to anon;
+grant select on public.pc_profiles, public.pc_order_items, public.pc_payments, public.pc_downloads, public.pc_activity_logs to authenticated;
+grant update (full_name, phone) on public.pc_profiles to authenticated;
+grant select, insert, update, delete on public.pc_categories, public.pc_products, public.pc_product_images, public.pc_coupons, public.pc_reviews to authenticated;
+grant select, update on public.pc_orders, public.pc_settings to authenticated;
+grant insert on public.pc_downloads to authenticated;

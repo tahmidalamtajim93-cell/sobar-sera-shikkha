@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FiSearch, FiShoppingCart, FiDownload, FiImage, FiStar, FiTrash2, FiShield, FiZap, FiLayers } from 'react-icons/fi'
+import { FiSearch, FiShoppingCart, FiDownload, FiImage, FiStar, FiTrash2, FiShield, FiZap, FiLayers, FiUserPlus, FiCreditCard, FiArrowRight, FiType, FiInstagram, FiYoutube, FiFileText, FiAward, FiGrid } from 'react-icons/fi'
 import { db, configured } from './api'
 import { useApp, useLoad, useAction, Load, Empty, Field, go, money, date, priceOf, primary, ghost, input, card } from './ui'
 import { download } from './account'
@@ -52,21 +52,30 @@ export function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-navy text-white">
-        <div className="absolute -right-24 -top-24 size-80 rounded-full bg-electric/40 blur-3xl" />
-        <div className="absolute -bottom-32 -left-20 size-80 rounded-full bg-cyan/30 blur-3xl" />
-        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:py-24">
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.25em] text-cyan">Design. Create. Sell.</p>
-          <h1 className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl">Graphic designs, ready for your next project.</h1>
-          <p className="mt-4 max-w-xl text-slate-300">Logos, social media kits, business cards, certificates and more. Pay with bKash, Nagad or bank transfer.</p>
-          <form className="mt-8 flex max-w-xl gap-2" onSubmit={e => { e.preventDefault(); go('/shop?q=' + encodeURIComponent(term)) }}>
-            <input aria-label="Search designs" className={input} placeholder="Search designs…" value={term} onChange={e => setTerm(e.target.value)} />
-            <button className={primary}><FiSearch /> Search</button>
-          </form>
+        <div className="absolute inset-0 opacity-[.12]" style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '44px 44px' }} />
+        <div className="absolute -right-24 -top-24 size-96 rounded-full bg-electric/50 blur-3xl" />
+        <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-cyan/25 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_.9fr]">
+          <div>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan/40 bg-white/5 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-cyan"><span className="size-1.5 rounded-full bg-cyan" />Design. Create. Sell.</p>
+            <h1 className="text-4xl font-extrabold leading-[1.08] sm:text-6xl">Graphic designs, <span className="bg-gradient-to-r from-cyan to-blue-400 bg-clip-text text-transparent">ready for your next project.</span></h1>
+            <p className="mt-5 max-w-xl text-base text-slate-300 sm:text-lg">Logos, social media kits, business cards, certificates and more. Pay with bKash, Nagad or bank transfer and download your files after approval.</p>
+            <form className="mt-8 flex max-w-xl gap-2 rounded-2xl bg-white p-1.5 shadow-2xl shadow-black/30" onSubmit={e => { e.preventDefault(); go('/shop?q=' + encodeURIComponent(term)) }}>
+              <input aria-label="Search designs" className="min-w-0 flex-1 rounded-xl px-3.5 py-2.5 text-sm text-navy outline-none" placeholder="Search logos, posters, cards…" value={term} onChange={e => setTerm(e.target.value)} />
+              <button className={primary}><FiSearch /> Search</button>
+            </form>
+            <div className="mt-5 flex flex-wrap gap-2 text-xs">{['Logo Design', 'Business Cards', 'Certificates', 'Posters'].map(t => <a key={t} href={'#/shop?q=' + encodeURIComponent(t.split(' ')[0])} className="rounded-full border border-white/20 px-3 py-1 text-slate-200 hover:border-cyan hover:text-white">{t}</a>)}</div>
+          </div>
+          <div className="relative mx-auto hidden h-80 w-full max-w-md lg:block" aria-hidden="true">
+            <div className="absolute left-2 top-4 w-52 -rotate-6 rounded-2xl bg-white p-3 shadow-2xl"><div className="flex aspect-[4/3] items-center justify-center rounded-xl bg-gradient-to-br from-electric to-cyan"><FiType className="size-10 text-white" /></div><p className="mt-2 text-xs font-bold text-navy">Logo Design</p></div>
+            <div className="absolute right-0 top-0 w-48 rotate-6 rounded-2xl bg-white p-3 shadow-2xl"><div className="flex aspect-square items-center justify-center rounded-xl bg-gradient-to-br from-navy to-electric"><FiInstagram className="size-10 text-white" /></div><p className="mt-2 text-xs font-bold text-navy">Social Media Post</p></div>
+            <div className="absolute bottom-0 left-16 w-56 rotate-2 rounded-2xl bg-white p-3 shadow-2xl"><div className="flex aspect-video items-center justify-center rounded-xl bg-gradient-to-br from-cyan to-electric"><FiYoutube className="size-10 text-white" /></div><p className="mt-2 text-xs font-bold text-navy">YouTube Thumbnail</p></div>
+          </div>
         </div>
       </section>
       <div className="mx-auto grid max-w-6xl gap-3 px-4 py-6 sm:grid-cols-3">
-        {[[FiShield, 'Protected downloads', 'Paid files unlock only for the buyer.'], [FiZap, 'Simple local payment', 'Payments are verified by hand.'], [FiLayers, 'Print and digital', 'The file format is listed on every design.']].map(([I, t, d]) =>
-          <div key={t} className={card + ' flex gap-3 p-4'}><I className="mt-0.5 size-5 shrink-0 text-electric" /><div><p className="text-sm font-bold text-navy">{t}</p><p className="text-xs text-slate-500">{d}</p></div></div>)}
+        {[[FiShield, 'Protected downloads', 'Paid files unlock only for the buyer.'], [FiZap, 'Simple local payment', 'bKash, Nagad or bank transfer, checked by hand.'], [FiLayers, 'Clear file formats', 'The format and size are listed on every design.']].map(([I, t, d]) =>
+          <div key={t} className={card + ' flex items-start gap-3 p-4'}><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-electric/10 text-electric"><I className="size-5" /></span><div><p className="text-sm font-bold text-navy">{t}</p><p className="text-xs text-slate-500">{d}</p></div></div>)}
       </div>
       <Load q={q}>{({ list, cats, top, reviews }) => {
         const best = top.map(t => list.find(p => p.id === t.product_id)).filter(Boolean).slice(0, 4)
@@ -80,14 +89,21 @@ export function Home() {
           {reviews.length > 0 && <Section title="Customer reviews"><div className="grid gap-3 md:grid-cols-3">{reviews.map(r => <Review key={r.id} r={r} />)}</div></Section>}
         </>
       }}</Load>
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <h2 className="mb-5 text-center text-xl font-extrabold text-navy sm:text-2xl">How it works</h2>
+        <div className="grid gap-4 md:grid-cols-3">{[[FiSearch, '1. Pick a design', 'Browse the shop, check the previews and add what you like to your cart.'], [FiCreditCard, '2. Pay and submit', 'Send the amount by bKash, Nagad or bank, then enter your transaction ID.'], [FiDownload, '3. Download', 'After we verify the payment, your files unlock in My Downloads.']].map(([I, t, d]) =>
+          <div key={t} className={card + ' p-5 text-center'}><span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-electric to-cyan text-white"><I className="size-6" /></span><p className="font-bold text-navy">{t}</p><p className="mt-1 text-sm text-slate-500">{d}</p></div>)}</div>
+      </section>
     </>
   )
 }
 
+const tileIcons = [FiType, FiInstagram, FiImage, FiYoutube, FiFileText, FiLayers, FiGrid, FiAward]
 const CategoryTiles = ({ cats, list }) => cats.length ? (
   <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-    {cats.map(c => <a key={c.id} href={'#/shop?cat=' + c.slug} className={card + ' p-4 transition hover:border-electric'}>
-      <p className="font-bold text-navy">{c.name}</p><p className="text-xs text-slate-500">{list.filter(p => p.category_id === c.id).length} designs</p></a>)}
+    {cats.map((c, i) => { const I = tileIcons[i % tileIcons.length]; return <a key={c.id} href={'#/shop?cat=' + c.slug} className={card + ' group flex items-center gap-3 p-4 transition hover:-translate-y-0.5 hover:border-electric hover:shadow-md'}>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-electric/10 text-electric transition group-hover:bg-electric group-hover:text-white"><I className="size-5" /></span>
+      <span className="min-w-0"><p className="truncate text-sm font-bold text-navy">{c.name}</p><p className="text-xs text-slate-500">{list.filter(p => p.category_id === c.id).length} designs</p></span></a> })}
   </div>) : <Empty>Categories will appear here.</Empty>
 
 const Review = ({ r }) => <div className={card + ' p-4'}>
