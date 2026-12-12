@@ -117,7 +117,7 @@ function Products() {
     </div>
     <Load q={q}>{list => <Table head={['Product', 'Category', 'Price', 'Status', 'Actions']} empty="No products yet. Tap “Add new product”."
       rows={list.filter(p => p.name.toLowerCase().includes(term.toLowerCase()) && (!status || p.status === status)).map(p => [
-        <div className="flex items-center gap-3"><div className="size-11 shrink-0 overflow-hidden rounded-lg bg-slate-100">{p.cover_url && <img src={p.cover_url} alt="" className="size-full object-cover" />}</div><div><p className="font-semibold text-navy">{p.name}</p><p className="text-xs text-slate-500">{p.file_format || 'No file'}{p.is_featured && ' · Featured'}</p></div></div>,
+        <div className="flex items-center gap-3"><div className="size-11 shrink-0 overflow-hidden rounded-lg bg-slate-100">{p.cover_url && <img src={p.cover_url} alt="" className="size-full object-cover" />}</div><div><p className="font-semibold text-navy">{p.name}</p><p className="text-xs text-slate-500">{p.file_format || 'No file'}{p.is_featured && ' · Featured'}{p.status !== 'active' && ' · Not visible in shop'}</p></div></div>,
         p.pc_categories?.name || '—', p.is_free ? 'Free' : money(priceOf(p)), <Badge s={p.status} />,
         <div className="flex gap-2"><a aria-label="Edit" className={ghost} href={'#/admin/products/' + p.id}><FiEdit2 /></a>{p.file_path && <button aria-label="Download file" className={ghost} disabled={busy} onClick={() => run(() => download(p))}><FiDownload /></button>}<button aria-label="Delete" className={danger} disabled={busy} onClick={() => remove(p)}><FiTrash2 /></button></div>])} />}</Load>
   </>
@@ -190,7 +190,7 @@ function Form({ cats, p, reload }) {
         <Field label="Product type"><select className={input} value={f.product_type} onChange={set('product_type')}>{TYPES.map(t => <option key={t}>{t}</option>)}</select></Field>
         <Field label="Price (৳)"><input className={input} type="number" inputMode="decimal" min="0" step="0.01" value={f.price} onChange={set('price')} /></Field>
         <Field label="Discount price (৳, optional)"><input className={input} type="number" inputMode="decimal" min="0" step="0.01" value={f.discount_price} onChange={set('discount_price')} /></Field>
-        <Field label="Status"><select className={input} value={f.status} onChange={set('status')}><option value="active">Active (visible)</option><option value="draft">Draft (hidden)</option><option value="archived">Archived</option></select></Field>
+        <Field label="Status"><select className={input} value={f.status} onChange={set('status')}><option value="active">Active (visible)</option><option value="draft">Draft (hidden)</option><option value="archived">Archived (hidden from shop)</option></select></Field>
         <div className="flex flex-col justify-center gap-2">{check('is_featured', 'Featured product')}{check('is_free', 'Free product')}</div>
       </div>
     </div>
