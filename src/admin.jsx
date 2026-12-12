@@ -369,6 +369,10 @@ function SettingsForm({ s }) {
       <p className="text-xs text-slate-500">Untick to show visitors only the opening announcement below. You, as admin, always see the full website.</p>
       {field('launch_title', 'Announcement title')}{field('launch_sponsor', 'Sponsor line (empty = hide)')}{field('launch_message', 'Announcement text (guest names, leaflet text, etc.)', true)}
     </div>
+    <div className="space-y-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+      {field('whatsapp', 'WhatsApp number for customer chat (empty = hide button)')}
+      <label className="flex items-center gap-2 text-sm font-semibold text-navy"><input type="checkbox" className="size-5 accent-electric" checked={f.whatsapp_online} onChange={e => setF({ ...f, whatsapp_online: e.target.checked })} />I am online now (shows “We are online now”)</label>
+    </div>
     {field('bkash', 'bKash number')}{field('nagad', 'Nagad number')}{field('bank', 'Bank transfer details', true)}{field('email', 'Contact email')}{field('phone', 'Contact phone')}{field('about', 'About PixelCraft', true)}
     <button disabled={busy} className={primary}>Save settings</button>
   </form>

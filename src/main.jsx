@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { FiShoppingCart, FiUser, FiMenu, FiX } from 'react-icons/fi'
+import { FaWhatsapp } from 'react-icons/fa'
 import { auth, db, configured, getSession, onSession } from './api'
 import { Ctx, Logo, Empty, Spinner, card, primary, ghost } from './ui'
 import { Home, Shop, Categories, Product, Cart, Info } from './shop'
@@ -94,9 +95,23 @@ function App() {
           <p className="border-t border-white/10 py-4 text-center text-xs">© {new Date().getFullYear()} PixelCraft</p>
         </footer>
       </div>}
+      {site?.whatsapp && a !== 'admin' && <WhatsApp site={site} />}
       <div aria-live="polite" className="fixed inset-x-3 bottom-3 z-50 space-y-2 sm:left-auto sm:w-80">{toasts.map(t => <p key={t.id} className={'rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ' + (t.bad ? 'bg-red-600' : 'bg-navy')}>{t.text}</p>)}</div>
       {ask && <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"><div className={card + ' w-full max-w-sm p-5'}><p className="text-sm text-navy">{ask.text}</p><div className="mt-4 flex justify-end gap-2"><button className={ghost} onClick={() => close(false)}>Cancel</button><button className={primary} onClick={() => close(true)}>Confirm</button></div></div></div>}
     </Ctx.Provider>
+  )
+}
+
+function WhatsApp({ site }) {
+  const d = site.whatsapp.replace(/\D/g, '')
+  const num = d.startsWith('880') ? d : d.startsWith('0') ? '88' + d : d
+  const text = encodeURIComponent('আসসালামু আলাইকুম, PixelCraft সম্পর্কে জানতে চাই।')
+  return (
+    <a href={`https://wa.me/${num}?text=${text}`} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+      className="fixed bottom-4 left-4 z-40 flex items-center gap-2 rounded-full bg-[#25D366] py-2.5 pl-3 pr-4 text-sm font-bold text-white shadow-xl shadow-black/30 print:hidden">
+      <FaWhatsapp size={26} />
+      <span className="leading-tight">Chat with us<span className="block text-[10px] font-medium opacity-90">{site.whatsapp_online ? '● We are online now' : 'We reply when available'}</span></span>
+    </a>
   )
 }
 
