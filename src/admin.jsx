@@ -358,11 +358,17 @@ function SiteSettings() {
   return <Load q={q}>{s => <SettingsForm s={s} />}</Load>
 }
 function SettingsForm({ s }) {
+  const { refreshSite } = useApp()
   const [f, setF] = useState(s)
   const [busy, run] = useAction()
   const field = (k, l, area) => <Field label={l}>{area ? <textarea className={input} rows={3} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /> : <input className={input} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} />}</Field>
-  return <form className={card + ' max-w-2xl space-y-3 p-5'} onSubmit={e => { e.preventDefault(); const { id, updated_at, ...row } = f; run(() => db.update('pc_settings', 'id=eq.1', row), 'Settings saved') }}>
+  return <form className={card + ' max-w-2xl space-y-3 p-5'} onSubmit={e => { e.preventDefault(); const { id, updated_at, ...row } = f; run(async () => { await db.update('pc_settings', 'id=eq.1', row); await refreshSite() }, 'Settings saved') }}>
     <p className="text-sm text-slate-500">Payment numbers are shown to customers at checkout. Leave a method empty to hide it. Never enter a PIN or password.</p>
+    <div className="space-y-3 rounded-xl border border-electric/30 bg-electric/5 p-4">
+      <label className="flex items-center gap-2 text-sm font-semibold text-navy"><input type="checkbox" className="size-5 accent-electric" checked={f.launch_open} onChange={e => setF({ ...f, launch_open: e.target.checked })} />Website is open to everyone</label>
+      <p className="text-xs text-slate-500">Untick to show visitors only the opening announcement below. You, as admin, always see the full website.</p>
+      {field('launch_title', 'Announcement title')}{field('launch_message', 'Announcement text (guest names, leaflet text, etc.)', true)}
+    </div>
     {field('bkash', 'bKash number')}{field('nagad', 'Nagad number')}{field('bank', 'Bank transfer details', true)}{field('email', 'Contact email')}{field('phone', 'Contact phone')}{field('about', 'About PixelCraft', true)}
     <button disabled={busy} className={primary}>Save settings</button>
   </form>

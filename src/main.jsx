@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useCallback, useRef } from 'react'
 import { FiShoppingCart, FiUser, FiMenu, FiX } from 'react-icons/fi'
 import { auth, db, configured, getSession, onSession } from './api'
-import { Ctx, Logo, Empty, card, primary, ghost } from './ui'
+import { Ctx, Logo, Empty, Spinner, card, primary, ghost } from './ui'
 import { Home, Shop, Categories, Product, Cart, Info } from './shop'
 import { Account, AuthPage, OrderPage } from './account'
 import Admin from './admin'
@@ -15,6 +15,7 @@ function App() {
   const [route, setRoute] = useState(parse)
   const [user, setUser] = useState(null), [ready, setReady] = useState(false)
   const [cart, setCart] = useState(stored)
+  const [site, setSite] = useState(configured ? undefined : { launch_open: true })
   const [toasts, setToasts] = useState([]), [ask, setAsk] = useState(null), [menu, setMenu] = useState(false)
   const toastId = useRef(0)
 
@@ -30,6 +31,8 @@ function App() {
     setReady(true)
   }, [toast])
 
+  const refreshSite = useCallback(() => configured && db.list('pc_settings').then(r => setSite(r[0] || { launch_open: false }), () => setSite(s => s || { launch_open: false })), [])
+  useEffect(() => { refreshSite() }, [refreshSite])
   useEffect(() => {
     const onHash = () => { setRoute(parse()); setMenu(false); scrollTo(0, 0) }
     addEventListener('hashchange', onHash)
@@ -47,8 +50,12 @@ function App() {
   const close = v => { ask.resolve(v); setAsk(null) }
   const [a, b, c] = [route.parts[0] || '', route.parts[1], route.parts[2]]
 
+  const isAdmin = user?.role === 'admin'
+  const hidden = site && !site.launch_open && !isAdmin && !['admin', 'login', 'forgot', 'reset'].includes(a)
   let page
-  if (a === '') page = <Home />
+  if (!site || !ready) page = <Spinner />
+  else if (hidden) page = <Teaser site={site} />
+  else if (a === '') page = <Home />
   else if (['shop', 'designs', 'featured', 'new', 'best', 'free'].includes(a)) page = <Shop key={a + route.params} view={a} params={route.params} />
   else if (a === 'categories') page = <Categories />
   else if (a === 'product') page = <Product key={b} id={b} />
@@ -60,9 +67,10 @@ function App() {
   else page = <div className="p-6"><Empty>Page not found. <a className="font-semibold text-electric" href="#/">Go home</a></Empty></div>
 
   return (
-    <Ctx.Provider value={{ user, ready, cart, setCart, addToCart, toast, confirm, refreshUser }}>
+    <Ctx.Provider value={{ user, ready, cart, setCart, addToCart, toast, confirm, refreshUser, refreshSite }}>
       {!configured && <p className="bg-amber-100 px-4 py-2 text-center text-xs font-semibold text-amber-900">Preview mode: the database is not connected yet.</p>}
-      {a === 'admin' ? <Admin section={b} arg={c} /> : <div className="flex min-h-screen flex-col">
+      {isAdmin && site && !site.launch_open && a !== 'admin' && <p className="bg-navy px-4 py-2 text-center text-xs font-semibold text-cyan">Visitors currently see the opening-soon page. Only you (admin) can see the full website. Open it to everyone in Admin → Website Settings.</p>}
+      {a === 'admin' ? <Admin section={b} arg={c} /> : hidden || !site || !ready ? <div className="min-h-screen">{page}</div> : <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <button aria-label="Menu" aria-expanded={menu} className="lg:hidden" onClick={() => setMenu(!menu)}>{menu ? <FiX size={24} /> : <FiMenu size={24} />}</button>
@@ -89,6 +97,22 @@ function App() {
       <div aria-live="polite" className="fixed inset-x-3 bottom-3 z-50 space-y-2 sm:left-auto sm:w-80">{toasts.map(t => <p key={t.id} className={'rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ' + (t.bad ? 'bg-red-600' : 'bg-navy')}>{t.text}</p>)}</div>
       {ask && <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"><div className={card + ' w-full max-w-sm p-5'}><p className="text-sm text-navy">{ask.text}</p><div className="mt-4 flex justify-end gap-2"><button className={ghost} onClick={() => close(false)}>Cancel</button><button className={primary} onClick={() => close(true)}>Confirm</button></div></div></div>}
     </Ctx.Provider>
+  )
+}
+
+function Teaser({ site }) {
+  return (
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-navy px-5 py-12 text-center text-white">
+      <div className="absolute -right-24 -top-24 size-96 rounded-full bg-electric/50 blur-3xl" />
+      <div className="absolute -bottom-32 -left-20 size-96 rounded-full bg-cyan/25 blur-3xl" />
+      <div className="relative flex max-w-2xl flex-col items-center">
+        <Logo light />
+        <p className="mt-10 text-sm font-bold uppercase tracking-[0.25em] text-cyan">Design. Create. Sell.</p>
+        <h1 className="mt-4 text-4xl font-extrabold leading-tight sm:text-6xl">{site.launch_title}</h1>
+        <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-slate-200 sm:text-xl">{site.launch_message}</p>
+        <a href="#/admin" className="mt-14 text-xs text-slate-500 hover:text-slate-300">Admin login</a>
+      </div>
+    </div>
   )
 }
 
