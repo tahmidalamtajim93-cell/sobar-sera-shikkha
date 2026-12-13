@@ -4,6 +4,12 @@ import { db, auth, storage } from './api'
 import { useApp, useLoad, useAction, Load, Empty, Field, Badge, Table, go, money, date, label, primary, ghost, input, card } from './ui'
 
 export async function download(p) {
+  if (p.file_path.startsWith('/')) {  // free sample designs shipped with the site
+    await db.insert('pc_downloads', { product_id: p.id })
+    const a = Object.assign(document.createElement('a'), { href: p.file_path, download: p.name + '.' + p.file_path.split('.').pop() })
+    document.body.appendChild(a); a.click(); a.remove()
+    return
+  }
   const url = await storage.signedUrl(p.file_path, p.name + '.' + p.file_path.split('.').pop())
   await db.insert('pc_downloads', { product_id: p.id })
   location.assign(url)
