@@ -14,7 +14,7 @@ await rm('dist', { recursive: true, force: true }); await mkdir('dist')
 await cp('public', 'dist', { recursive: true })
 await build({
   entryPoints: ['src/main.jsx'], bundle: true, minify: true, outfile: 'dist/app.js', jsx: 'automatic', target: 'es2020',
-  define: { 'process.env.NODE_ENV': '"production"', 'process.env.SUPABASE_URL': JSON.stringify(env.SUPABASE_URL), 'process.env.SUPABASE_KEY': JSON.stringify(env.SUPABASE_KEY) },
+  define: { 'process.env.NODE_ENV': '"production"', 'process.env.APP_MODE': JSON.stringify(process.env.APP_MODE || ''), 'process.env.SUPABASE_URL': JSON.stringify(env.SUPABASE_URL), 'process.env.SUPABASE_KEY': JSON.stringify(env.SUPABASE_KEY) },
 })
 
 const sources = await Promise.all((await readdir('src')).filter(f => /\.jsx?$/.test(f)).map(f => readFile('src/' + f, 'utf8')))

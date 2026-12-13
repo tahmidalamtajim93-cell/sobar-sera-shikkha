@@ -9,6 +9,7 @@ import { Account, AuthPage, OrderPage } from './account'
 import Admin from './admin'
 import { Event } from './event'
 
+const GAMES_MODE = process.env.APP_MODE === 'games'
 const LINKS = [['/', 'Home'], ['/shop', 'Shop'], ['/designs', 'All Designs'], ['/categories', 'Categories'], ['/featured', 'Featured'], ['/new', 'New'], ['/best', 'Best Sellers'], ['/free', 'Free'], ['/about', 'About'], ['/contact', 'Contact']]
 const parse = () => { const [path, query] = location.hash.slice(1).split('?'); return { parts: (path || '/').split('/').filter(Boolean), params: new URLSearchParams(query) } }
 const stored = () => { try { return JSON.parse(localStorage.getItem('pc_cart')) || [] } catch { return [] } }
@@ -54,9 +55,10 @@ function App() {
 
   const isAdmin = user?.role === 'admin'
   const links = site?.event_open || isAdmin ? [...LINKS.slice(0, 2), ['/event', 'Eid Games'], ...LINKS.slice(2)] : LINKS
-  const hidden = site && !site.launch_open && !isAdmin && !['admin', 'login', 'forgot', 'reset'].includes(a)
+  const hidden = !GAMES_MODE && site && !site.launch_open && !isAdmin && !['admin', 'login', 'forgot', 'reset'].includes(a)
   let page
   if (!site || !ready) page = <Spinner />
+  else if (GAMES_MODE) page = ['login', 'register', 'forgot', 'reset'].includes(a) ? <AuthPage key={a} mode={a} /> : <Event />
   else if (hidden) page = <Teaser site={site} />
   else if (a === '') page = <Home />
   else if (['shop', 'designs', 'featured', 'new', 'best', 'free'].includes(a)) page = <Shop key={a + route.params} view={a} params={route.params} />
@@ -74,7 +76,7 @@ function App() {
     <Ctx.Provider value={{ site, user, ready, cart, setCart, addToCart, toast, confirm, refreshUser, refreshSite }}>
       {!configured && <p className="bg-amber-100 px-4 py-2 text-center text-xs font-semibold text-amber-900">Preview mode: the database is not connected yet.</p>}
       {isAdmin && site && !site.launch_open && a !== 'admin' && <p className="bg-navy px-4 py-2 text-center text-xs font-semibold text-cyan">Visitors currently see the opening-soon page. Only you (admin) can see the full website. Open it to everyone in Admin → Website Settings.</p>}
-      {a === 'admin' ? <Admin section={b} arg={c} /> : hidden || !site || !ready ? <div className="min-h-screen">{page}</div> : <div className="flex min-h-screen flex-col">
+      {a === 'admin' ? <Admin section={b} arg={c} /> : GAMES_MODE ? <GamesShell user={user}>{page}</GamesShell> : hidden || !site || !ready ? <div className="min-h-screen">{page}</div> : <div className="flex min-h-screen flex-col">
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <button aria-label="Menu" aria-expanded={menu} className="lg:hidden" onClick={() => setMenu(!menu)}>{menu ? <FiX size={24} /> : <FiMenu size={24} />}</button>
@@ -102,6 +104,23 @@ function App() {
       <div aria-live="polite" className="fixed inset-x-3 bottom-3 z-50 space-y-2 sm:left-auto sm:w-80">{toasts.map(t => <p key={t.id} className={'rounded-xl px-4 py-3 text-sm font-medium text-white shadow-lg ' + (t.bad ? 'bg-red-600' : 'bg-navy')}>{t.text}</p>)}</div>
       {ask && <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"><div className={card + ' w-full max-w-sm p-5'}><p className="text-sm text-navy">{ask.text}</p><div className="mt-4 flex justify-end gap-2"><button className={ghost} onClick={() => close(false)}>Cancel</button><button className={primary} onClick={() => close(true)}>Confirm</button></div></div></div>}
     </Ctx.Provider>
+  )
+}
+
+function GamesShell({ user, children }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-3">
+          <Logo /><span className="rounded-full bg-electric/10 px-3 py-1 text-xs font-bold text-electric">Game Zone</span>
+          <div className="ml-auto flex items-center gap-2 text-sm font-semibold">
+            {user ? <><span className="hidden text-slate-500 sm:inline">{user.full_name || user.email}</span><button className={ghost + ' !py-1.5'} onClick={() => auth.logout()}>Log out</button></> : <><a href="#/login" className={ghost + ' !py-1.5'}>Log in</a><a href="#/register" className={primary + ' !py-1.5'}>Register</a></>}
+          </div>
+        </div>
+      </header>
+      <main className="flex-1">{children}</main>
+      <footer className="bg-navy py-6 text-center text-xs text-slate-300"><p className="font-semibold text-cyan">Sponsored by Barakah Sports And Welfare</p><p className="mt-1">© {new Date().getFullYear()} PixelCraft</p></footer>
+    </div>
   )
 }
 
