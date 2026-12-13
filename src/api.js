@@ -54,6 +54,7 @@ export const db = {
     if (!r.length) throw new Error('Nothing was updated. You may not have permission.')
     return r
   },
+  upsert: (table, row, conflict) => req(`/rest/v1/${table}?on_conflict=${conflict}`, { method: 'POST', body: row, headers: { Prefer: 'resolution=merge-duplicates,return=representation' } }),
   remove: (table, query) => req(`/rest/v1/${table}?${query}`, { method: 'DELETE' }),
   rpc: (fn, args) => req(`/rest/v1/rpc/${fn}`, { method: 'POST', body: args }),
 }

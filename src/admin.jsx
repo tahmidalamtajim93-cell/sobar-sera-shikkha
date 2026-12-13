@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { FiGrid, FiBox, FiTag, FiShoppingBag, FiUsers, FiCreditCard, FiPercent, FiGift, FiStar, FiBarChart2, FiSettings, FiUser, FiActivity, FiMenu, FiX, FiPlus, FiEdit2, FiTrash2, FiExternalLink, FiDownload, FiPrinter, FiLogOut } from 'react-icons/fi'
+import { FiGrid, FiBox, FiTag, FiShoppingBag, FiUsers, FiCreditCard, FiPercent, FiGift, FiStar, FiBarChart2, FiSettings, FiUser, FiActivity, FiMenu, FiX, FiPlus, FiEdit2, FiTrash2, FiExternalLink, FiDownload, FiPrinter, FiLogOut, FiAward } from 'react-icons/fi'
 import { db, auth, storage } from './api'
 import { useApp, useLoad, useAction, Load, Empty, Field, Badge, Table, Logo, go, money, date, label, priceOf, primary, ghost, danger, input, card } from './ui'
 import { Settings as Profile, download } from './account'
+import { EventAdmin } from './event'
 
-const NAV = [['dashboard', 'Dashboard', FiGrid], ['products', 'Products', FiBox], ['categories', 'Categories', FiTag], ['orders', 'Orders', FiShoppingBag], ['customers', 'Customers', FiUsers], ['payments', 'Payments', FiCreditCard], ['discounts', 'Discounts', FiPercent], ['coupons', 'Coupons', FiGift], ['reviews', 'Reviews', FiStar], ['reports', 'Sales Reports', FiBarChart2], ['settings', 'Website Settings', FiSettings], ['profile', 'Admin Profile', FiUser], ['logs', 'Activity Logs', FiActivity]]
+const NAV = [['dashboard', 'Dashboard', FiGrid], ['products', 'Products', FiBox], ['categories', 'Categories', FiTag], ['orders', 'Orders', FiShoppingBag], ['customers', 'Customers', FiUsers], ['payments', 'Payments', FiCreditCard], ['discounts', 'Discounts', FiPercent], ['coupons', 'Coupons', FiGift], ['reviews', 'Reviews', FiStar], ['event', 'Eid Games', FiAward], ['reports', 'Sales Reports', FiBarChart2], ['settings', 'Website Settings', FiSettings], ['profile', 'Admin Profile', FiUser], ['logs', 'Activity Logs', FiActivity]]
 const SOLD = ['paid', 'processing', 'completed']
 const STATUSES = ['pending', 'awaiting_payment', 'paid', 'processing', 'completed', 'cancelled', 'refunded']
 const TYPES = ['Logo Design', 'Social Media Post', 'Facebook Cover', 'YouTube Thumbnail', 'Business Card', 'Flyer', 'Poster', 'Banner', 'Certificate', 'Brochure', 'Invitation Card', 'Presentation Template', 'CV Template', 'Other Digital Design']
@@ -18,7 +19,7 @@ export default function Admin({ section, arg }) {
   if (!user) return <div className="min-h-screen bg-slate-50"><div className="flex justify-center pt-8"><Logo /></div><AdminLogin /></div>
   if (user.role !== 'admin') return <div className="p-6"><Empty>This area is for the PixelCraft admin only.<br /><a className="font-semibold text-electric" href="#/">Back to the shop</a></Empty></div>
   const page = NAV.find(n => n[0] === section) ? section : 'dashboard'
-  const Page = { dashboard: Dashboard, products: arg ? ProductForm : Products, categories: Categories, orders: Orders, customers: Customers, payments: Payments, discounts: Discounts, coupons: Coupons, reviews: Reviews, reports: Reports, settings: SiteSettings, profile: Profile, logs: Logs }[page]
+  const Page = { dashboard: Dashboard, products: arg ? ProductForm : Products, categories: Categories, orders: Orders, customers: Customers, payments: Payments, discounts: Discounts, coupons: Coupons, reviews: Reviews, event: EventAdmin, reports: Reports, settings: SiteSettings, profile: Profile, logs: Logs }[page]
   return (
     <div className="min-h-screen bg-slate-50 lg:pl-64">
       {open && <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setOpen(false)} />}

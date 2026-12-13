@@ -7,6 +7,7 @@ import { Ctx, Logo, Empty, Spinner, card, primary, ghost } from './ui'
 import { Home, Shop, Categories, Product, Cart, Info } from './shop'
 import { Account, AuthPage, OrderPage } from './account'
 import Admin from './admin'
+import { Event } from './event'
 
 const LINKS = [['/', 'Home'], ['/shop', 'Shop'], ['/designs', 'All Designs'], ['/categories', 'Categories'], ['/featured', 'Featured'], ['/new', 'New'], ['/best', 'Best Sellers'], ['/free', 'Free'], ['/about', 'About'], ['/contact', 'Contact']]
 const parse = () => { const [path, query] = location.hash.slice(1).split('?'); return { parts: (path || '/').split('/').filter(Boolean), params: new URLSearchParams(query) } }
@@ -52,12 +53,14 @@ function App() {
   const [a, b, c] = [route.parts[0] || '', route.parts[1], route.parts[2]]
 
   const isAdmin = user?.role === 'admin'
+  const links = site?.event_open || isAdmin ? [...LINKS.slice(0, 2), ['/event', 'Eid Games'], ...LINKS.slice(2)] : LINKS
   const hidden = site && !site.launch_open && !isAdmin && !['admin', 'login', 'forgot', 'reset'].includes(a)
   let page
   if (!site || !ready) page = <Spinner />
   else if (hidden) page = <Teaser site={site} />
   else if (a === '') page = <Home />
   else if (['shop', 'designs', 'featured', 'new', 'best', 'free'].includes(a)) page = <Shop key={a + route.params} view={a} params={route.params} />
+  else if (a === 'event') page = <Event />
   else if (a === 'categories') page = <Categories />
   else if (a === 'product') page = <Product key={b} id={b} />
   else if (a === 'cart') page = <Cart />
@@ -68,7 +71,7 @@ function App() {
   else page = <div className="p-6"><Empty>Page not found. <a className="font-semibold text-electric" href="#/">Go home</a></Empty></div>
 
   return (
-    <Ctx.Provider value={{ user, ready, cart, setCart, addToCart, toast, confirm, refreshUser, refreshSite }}>
+    <Ctx.Provider value={{ site, user, ready, cart, setCart, addToCart, toast, confirm, refreshUser, refreshSite }}>
       {!configured && <p className="bg-amber-100 px-4 py-2 text-center text-xs font-semibold text-amber-900">Preview mode: the database is not connected yet.</p>}
       {isAdmin && site && !site.launch_open && a !== 'admin' && <p className="bg-navy px-4 py-2 text-center text-xs font-semibold text-cyan">Visitors currently see the opening-soon page. Only you (admin) can see the full website. Open it to everyone in Admin → Website Settings.</p>}
       {a === 'admin' ? <Admin section={b} arg={c} /> : hidden || !site || !ready ? <div className="min-h-screen">{page}</div> : <div className="flex min-h-screen flex-col">
@@ -76,20 +79,20 @@ function App() {
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <button aria-label="Menu" aria-expanded={menu} className="lg:hidden" onClick={() => setMenu(!menu)}>{menu ? <FiX size={24} /> : <FiMenu size={24} />}</button>
             <Logo />
-            <nav className="ml-4 hidden flex-1 gap-4 text-sm font-medium lg:flex">{LINKS.slice(1).map(([h, l]) => <a key={h} href={'#' + h} className="whitespace-nowrap text-slate-600 hover:text-electric">{l}</a>)}</nav>
+            <nav className="ml-4 hidden flex-1 gap-4 text-sm font-medium lg:flex">{links.slice(1).map(([h, l]) => <a key={h} href={'#' + h} className="whitespace-nowrap text-slate-600 hover:text-electric">{l}</a>)}</nav>
             <div className="ml-auto flex items-center gap-1">
               <a href="#/cart" aria-label={`Cart, ${cart.length} items`} className="relative p-2"><FiShoppingCart size={21} />{cart.length > 0 && <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-electric text-[10px] font-bold text-white">{cart.length}</span>}</a>
               <a href={user ? '#/account' : '#/login'} aria-label={user ? 'My account' : 'Log in'} className="p-2"><FiUser size={21} /></a>
               {user?.role === 'admin' && <a href="#/admin" className={primary + ' !px-3 !py-1.5'}>Admin</a>}
             </div>
           </div>
-          {menu && <nav className="grid grid-cols-2 gap-1 border-t border-slate-100 p-3 lg:hidden">{[...LINKS, user ? ['/account', 'My Account'] : ['/login', 'Log in'], user ? ['/downloads', 'My Downloads'] : ['/register', 'Register']].map(([h, l]) => <a key={h} href={'#' + h} onClick={() => setMenu(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-navy hover:bg-slate-100">{l}</a>)}</nav>}
+          {menu && <nav className="grid grid-cols-2 gap-1 border-t border-slate-100 p-3 lg:hidden">{[...links, user ? ['/account', 'My Account'] : ['/login', 'Log in'], user ? ['/downloads', 'My Downloads'] : ['/register', 'Register']].map(([h, l]) => <a key={h} href={'#' + h} onClick={() => setMenu(false)} className="rounded-lg px-3 py-2.5 text-sm font-medium text-navy hover:bg-slate-100">{l}</a>)}</nav>}
         </header>
         <main className="flex-1">{page}</main>
         <footer className="mt-10 bg-navy text-slate-300 print:hidden">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3">
             <div><Logo light /><p className="mt-2 text-sm text-cyan">Design. Create. Sell.</p></div>
-            <div className="grid grid-cols-2 gap-2 text-sm">{LINKS.map(([h, l]) => <a key={h} href={'#' + h} className="hover:text-white">{l}</a>)}</div>
+            <div className="grid grid-cols-2 gap-2 text-sm">{links.map(([h, l]) => <a key={h} href={'#' + h} className="hover:text-white">{l}</a>)}</div>
             <p className="text-sm">Ready-made graphic designs. Payments by bKash, Nagad or bank transfer are verified manually.</p>
           </div>
           <p className="border-t border-white/10 py-4 text-center text-xs">© {new Date().getFullYear()} PixelCraft</p>
